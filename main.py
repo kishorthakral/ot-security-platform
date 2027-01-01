@@ -10,9 +10,12 @@ def read_root():
     return {"message": "OT Security Platform API  is running"}
 
 @app.get("/techniques")
-def list_techniques():
+def list_techniques(asset: str | None = None):
     with Session(engine) as session:
-        techniques = session.query(Technique).order_by(Technique.id).all()
+        query = session.query(Technique).order_by(Technique.id)
+        if asset:
+            query = query.filter(Technique.asset == asset)
+        techniques = query.all()
         return [
             {
                 "id": t.id,
