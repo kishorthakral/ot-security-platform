@@ -48,3 +48,9 @@ def get_technique(technique_id: str):
             "description": t.description,
             "tactics": [tactic.name for tactic in t.tactics],
         }
+
+@app.get("/tactics")
+def list_tactics():
+    with Session(engine) as session:
+        tactics = session.query(Tactic).order_by(Tactic.id).all()
+        return [{"id": t.id, "name": t.name} for t in tactics]
