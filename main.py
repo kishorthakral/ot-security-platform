@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from sqlalchemy.orm import Session
 from database import engine
-from models import Technique
+from models import Technique, Tactic
 from typing import Literal
 
 app = FastAPI()
@@ -12,11 +12,15 @@ def read_root():
     return {"message": "OT Security Platform API  is running"}
 
 @app.get("/techniques")
-def list_techniques(asset: AssetType | None = None):
+def list_techniques(asset: AssetType | None = None, tactic: str | None = None):
     with Session(engine) as session:
         query = session.query(Technique).order_by(Technique.id)
         if asset:
             query = query.filter(Technique.asset == asset)
+        if tactic:
+            if session.get(Tactic, tactic) is None:
+                raise HTTPException(status_code=422, detail=f"unknown tactic '{tactic}'")
+            query = query.filter(Technique.tactics.any(Tactic.id == tactic))
         techniques = query.all()
         return [
             {
