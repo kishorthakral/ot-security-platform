@@ -2,15 +2,17 @@ from fastapi import FastAPI, HTTPException
 from sqlalchemy.orm import Session
 from database import engine
 from models import Technique
+from typing import Literal
 
 app = FastAPI()
+AssetType = Literal["PLC", "HMI", "EWS", "NET", "FW", "ITOT", "SAFE", "HIST", "GEN"]
 
 @app.get("/")
 def read_root():
     return {"message": "OT Security Platform API  is running"}
 
 @app.get("/techniques")
-def list_techniques(asset: str | None = None):
+def list_techniques(asset: AssetType | None = None):
     with Session(engine) as session:
         query = session.query(Technique).order_by(Technique.id)
         if asset:
