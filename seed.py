@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from database import engine
 from models import Tactic, Technique
 
+# Listed in MITRE's matrix order (attack lifecycle). Position here becomes sort_order.
 TACTICS = [
     ("TA0108", "Initial Access"),
     ("TA0104", "Execution"),
@@ -26,10 +27,9 @@ EXPECTED_PER_TACTIC = {
 
 def seed_tactics():
     with Session(engine) as session:
-        for tactic_id, tactic_name in TACTICS:
-            tactic = Tactic(id=tactic_id, name=tactic_name)
-            if session.get(Tactic, tactic_id) is None:  # Check if the tactic already exists
-                session.add(tactic)
+        for position, (tactic_id, tactic_name) in enumerate(TACTICS, start=1):
+            if session.get(Tactic, tactic_id) is None:
+                session.add(Tactic(id=tactic_id, name=tactic_name, sort_order=position))
         session.commit()
     print("Tactics seeded successfully.")
 

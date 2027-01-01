@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, ForeignKey, Table
+from sqlalchemy import Column, Integer, String, ForeignKey, Table
 from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
@@ -15,6 +15,7 @@ class Tactic(Base):
 
     id = Column(String, primary_key=True)  # e.g. "TA0108"
     name = Column(String, nullable=False)
+    sort_order = Column(Integer, nullable=False)
     techniques = relationship("Technique", secondary=technique_tactics, back_populates="tactics")
 
 class Technique(Base):

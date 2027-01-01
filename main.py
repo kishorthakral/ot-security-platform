@@ -52,5 +52,5 @@ def get_technique(technique_id: str):
 @app.get("/tactics")
 def list_tactics():
     with Session(engine) as session:
-        tactics = session.query(Tactic).order_by(Tactic.id).all()
-        return [{"id": t.id, "name": t.name} for t in tactics]
+        tactics = session.query(Tactic).order_by(Tactic.sort_order).all()
+        return [{"id": t.id, "name": t.name, "sort_order": t.sort_order} for t in tactics]
